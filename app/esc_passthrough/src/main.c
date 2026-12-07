@@ -916,7 +916,8 @@ static void process_rx(void)
 	/* MSP: $M< header */
 	if (local_len >= 6 && rx_buf[0] == '$' && rx_buf[1] == 'M' && rx_buf[2] == '<') {
 		uint8_t plen = rx_buf[3];
-		uint8_t total = 6 + plen;
+		/* int: 6 + plen (up to 261) must not wrap in a uint8_t */
+		int total = 6 + plen;
 		if (local_len < total) {
 			irq_unlock(key);
 			return;
